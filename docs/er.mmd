@@ -1,0 +1,68 @@
+erDiagram
+    club ||--o{ zone : "имеет"
+    zone ||--o{ workstation : "содержит"
+    workstation ||--o{ booking : "бронируется"
+    client ||--o{ booking : "делает"
+    booking ||--o{ booking_game : "включает"
+    game ||--o{ booking_game : "запускается в"
+
+    club {
+        bigint club_id PK
+        text name UK
+        text city UK "UNIQUE (city, address)"
+        text address UK "UNIQUE (city, address)"
+        text format
+        text phone "NULL"
+    }
+    zone {
+        bigint zone_id PK
+        bigint club_id FK "UNIQUE (club_id, zone_type)"
+        text zone_type UK
+        numeric price_day
+        numeric price_night
+    }
+    workstation {
+        bigint workstation_id PK
+        bigint zone_id FK "UNIQUE (zone_id, seat_number)"
+        smallint seat_number UK
+        text device_type
+        text cpu "NULL"
+        text gpu "NULL"
+        smallint ram_gb "NULL"
+        smallint monitor_hz
+        boolean is_active
+    }
+    client {
+        bigint client_id PK
+        text nickname UK
+        text last_name
+        text first_name
+        text phone UK
+        text email UK "NULL"
+        date birth_date
+        timestamptz registered_at
+        numeric bonus_balance
+    }
+    booking {
+        bigint booking_id PK
+        bigint client_id FK
+        bigint workstation_id FK
+        tstzrange period "EXCLUDE"
+        text status
+        numeric amount
+        text payment_method "NULL"
+        timestamptz created_at
+    }
+    game {
+        bigint game_id PK
+        text title UK
+        text genre
+        text developer
+        smallint release_year "NULL"
+        boolean is_free
+    }
+    booking_game {
+        bigint booking_id PK, FK
+        bigint game_id PK, FK
+        smallint minutes_played
+    }
